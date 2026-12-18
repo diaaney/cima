@@ -1,5 +1,6 @@
 # Dependencies
 node_modules/
+/workers/
 
 # Local-only design files and checks
 assets/

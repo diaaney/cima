@@ -34,7 +34,7 @@ const HEARTBEAT_EVERY_MS = 60_000;
 async function sendHeartbeat(client) {
     if (!process.env.CIMA_HEARTBEAT_SECRET || !client.isReady()) return;
     try {
-        const response = await fetch('https://cima-interactions.cima-uabc.workers.dev/heartbeat', {
+        const response = await fetch('https://uabc-status-monitor.cima-uabc.workers.dev/heartbeat', {
             method: 'POST',
             headers: {
                 authorization: `Bearer ${process.env.CIMA_HEARTBEAT_SECRET}`,
