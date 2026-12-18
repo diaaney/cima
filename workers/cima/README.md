@@ -8,6 +8,12 @@ An isolated serverless HTTP endpoint for Discord Interactions. It validates Disc
 
 It is deployed at `https://cima-interactions.cima-uabc.workers.dev`. The account-level `cima-uabc.workers.dev` subdomain is registered for Cima's Workers. The endpoint is deliberately not connected to the Discord application yet. Discord delivers interactions through either the Gateway or an HTTP Interactions Endpoint, not both. Do not set the application's Interactions Endpoint URL until the migrated commands and components are ready; doing so early would stop the production bot from receiving its current interaction events.
 
+## Status checks and bot heartbeat
+
+The Worker checks UABC.app, D1, R2, optimized images, the schedule optimizer, and its own HTTP endpoint every ten minutes. Each result is stored in the shared D1 database and appears on UABC.app's availability page. The first check can take several minutes after deploying a Cron Trigger. A successful sample means that a synthetic request worked at that instant; it is not a continuous uptime measurement.
+
+The Gateway bot sends a heartbeat every minute after it connects. Configure the same `CIMA_HEARTBEAT_SECRET` in the Worker's secret binding and in the Gateway bot's runtime environment. The `/heartbeat` and `/check` endpoints require that secret. The public `/health` endpoint only confirms that the HTTP Worker responds; it does not prove that the Gateway bot is connected. Deploying this Worker does not restart or deploy the Gateway process.
+
 ## Migration boundaries
 
 HTTP Interactions can handle slash commands, buttons, select menus, and modals. The current bot also depends on Gateway events for ordinary message processing, voice-state updates, member joins/updates, and message deletion. Those features cannot be moved unchanged to an HTTP-only Worker. They must be redesigned around explicit interactions, dropped, or handled by a separate persistent Gateway process.

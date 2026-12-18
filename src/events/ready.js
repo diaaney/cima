@@ -29,6 +29,25 @@ const STATUSES = [
 ];
 
 const ROTATE_EVERY_MS = 30_000; // switch status every 30s
+const HEARTBEAT_EVERY_MS = 60_000;
+
+async function sendHeartbeat(client) {
+    if (!process.env.CIMA_HEARTBEAT_SECRET || !client.isReady()) return;
+    try {
+        const response = await fetch('https://cima-interactions.cima-uabc.workers.dev/heartbeat', {
+            method: 'POST',
+            headers: {
+                authorization: `Bearer ${process.env.CIMA_HEARTBEAT_SECRET}`,
+                'content-type': 'application/json',
+            },
+            body: JSON.stringify({ shardId: client.shard?.ids?.[0] ?? 0, guildCount: client.guilds.cache.size }),
+            signal: AbortSignal.timeout(5000),
+        });
+        if (!response.ok) console.warn(`[Cima] Heartbeat rejected: ${response.status}`);
+    } catch (error) {
+        console.warn('[Cima] Heartbeat unavailable:', error);
+    }
+}
 
 module.exports = (client) => {
     client.once('ready', async () => {
@@ -37,6 +56,8 @@ module.exports = (client) => {
             startedAt: new Date().toISOString(),
             userId: client.user.id,
         }));
+        void sendHeartbeat(client);
+        setInterval(() => void sendHeartbeat(client), HEARTBEAT_EVERY_MS);
         void backupData();
         setInterval(() => void backupData(), BACKUP_EVERY_MS);
 
